@@ -198,7 +198,7 @@
 
     var head = ltvNow <= 0.8
       ? "You are already at or below 80% — request removal in writing."
-      : "You are " + pct((ltvNow - 0.8) * 100) + " of value above the request line.";
+      : "You are " + ((ltvNow - 0.8) * 100).toFixed(1) + " percentage points above the 80% line.";
 
     document.getElementById("out").innerHTML =
       rows.map(function (row) {
