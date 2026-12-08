@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMI removal calculator — the date your mortgage insurance comes off</title>
+<meta name="description" content="Work out when private mortgage insurance ends: your loan-to-value today, the balance that clears the 80% request line and the 78% automatic line, and the months and dollars of PMI left. Runs in the browser, nothing is sent anywhere.">
+<link rel="canonical" href="https://newbizok-tools.vercel.app/">
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --ink:#1a2330; --muted:#5b6675; --line:#e3e7ec; --accent:#175cd3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1319; --card:#161c24; --ink:#e6e9ee; --muted:#9aa5b3; --line:#28303a; --accent:#7ca7ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width:820px; margin:0 auto; padding:48px 18px 72px; }
+  h1 { font-size:1.9rem; line-height:1.25; margin:0 0 8px; letter-spacing:-.01em; }
+  .lead { color:var(--muted); margin:0 0 28px; }
+  h2 { font-size:1.1rem; margin:34px 0 8px; }
+  h3 { font-size:.98rem; margin:20px 0 4px; }
+  p { margin:0 0 12px; }
+  a { color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; margin:12px 0 18px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin:0 0 26px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+  input { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font-size:1rem; }
+  .out { margin-top:18px; border-top:1px solid var(--line); padding-top:14px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:6px 0; border-bottom:1px dashed var(--line); }
+  .row:first-child { border-top:0; }
+  .row span:first-child { color:var(--muted); }
+  .row span:last-child { font-variant-numeric:tabular-nums; font-weight:600; text-align:right; }
+  .big { font-size:1.35rem; font-weight:700; letter-spacing:-.01em; margin:16px 0 0; }
+  .note { font-size:.9rem; color:var(--muted); margin-top:12px; }
+  footer { margin-top:34px; color:var(--muted); font-size:.92rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PMI removal calculator — the date your mortgage insurance comes off</h1>
+  <p class="lead">Private mortgage insurance protects the lender, not the borrower, and it usually ends on a schedule you can work out years ahead. Enter your loan numbers and this page shows the loan-to-value today, the balance that clears the 80% request line, the 78% automatic line, and how many months and dollars of PMI sit between them.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label for="price">Purchase price / value at closing ($)</label>
+        <input id="price" type="number" inputmode="numeric" value="420000" min="1000" step="1000">
+      </div>
+      <div>
+        <label for="orig">Original loan amount ($)</label>
+        <input id="orig" type="number" inputmode="numeric" value="378000" min="0" step="1000">
+      </div>
+      <div>
+        <label for="balance">Balance today ($)</label>
+        <input id="balance" type="number" inputmode="numeric" value="373000" min="0" step="500">
+      </div>
+      <div>
+        <label for="rate">Interest rate (%)</label>
+        <input id="rate" type="number" inputmode="decimal" value="6.5" min="0" max="20" step="0.05">
+      </div>
+      <div>
+        <label for="paid">Payments made so far</label>
+        <input id="paid" type="number" inputmode="numeric" value="12" min="0" max="480" step="1">
+      </div>
+      <div>
+        <label for="pmi">PMI rate (% of the original loan, per year)</label>
+        <input id="pmi" type="number" inputmode="decimal" value="0.55" min="0" max="3" step="0.05">
+      </div>
+      <div>
+        <label for="extra">Extra principal a month ($, optional)</label>
+        <input id="extra" type="number" inputmode="numeric" value="0" min="0" step="25">
+      </div>
+    </div>
+    <div class="out" id="out" aria-live="polite"></div>
+    <p class="note">Payments are the principal-and-interest figure implied by the rate over a 30-year term on the original loan, plus any extra principal. Taxes, homeowners insurance and HOA dues change none of these numbers.</p>
+  </div>
+
+  <h2>What the two percentages mean</h2>
+  <p>The 80% line is the request rule. Once the balance is at or below 80% of the home's original value, most servicers must cancel PMI if the borrower asks in writing, is current on payments, and has a satisfactory payment history. The 78% line is automatic: under the federal Homeowners Protection Act, the servicer must terminate PMI on its own when the balance reaches 78% of the original value on the original amortization schedule.</p>
+  <p>The two dates are not the same, and the gap is where money disappears. On the default numbers above the gap runs just over a year, and at 0.55% of a $378,000 original loan that is about $173 a month of insurance paid for nothing.</p>
+
+  <h3>Where this calculation usually goes wrong</h3>
+  <table>
+    <tr><th>Input</th><th>The common mistake</th><th>What the rule actually uses</th></tr>
+    <tr><td>Home value</td><td>Plugging in today's market value for the automatic date</td><td>The original purchase price and the original amortization schedule</td></tr>
+    <tr><td>Loan balance</td><td>Using a payoff quote instead of the scheduled balance</td><td>The principal balance on the date, plus any past-due amounts</td></tr>
+    <tr><td>Term</td><td>Assuming 78% arrives at the same month on a 20-year loan</td><td>The real amortization — shorter terms reach 78% much earlier</td></tr>
+    <tr><td>PMI rate</td><td>Quoting the first-year monthly figure forever</td><td>PMI is charged on the original loan amount in most policies, so it does not shrink as you pay down</td></tr>
+  </table>
+
+  <h3>Removing it earlier with an appraisal</h3>
+  <p>A current appraisal can end PMI before either date, because the 80% test then runs against the appraised value instead of the closing price. That route is a request, not a right: the servicer can require a satisfactory appraisal, a clean payment record, and often two years of seasoning before it will use market value. Compare the appraisal fee with the PMI saved — a $450 appraisal against $173 a month pays for itself in under three months if it is approved.</p>
+
+  <h3>FHA loans do not work this way</h3>
+  <p>FHA mortgage insurance premium is not PMI. Loans with a down payment under 10% carry annual MIP for the life of the loan, and no amount of appreciation or extra principal removes it short of refinancing into another product. If your loan is FHA, read the figures here as a comparison of what a conventional loan would have cost, not as a schedule you can act on.</p>
+
+  <h2>The other mortgage questions</h2>
+  <p>This page answers the insurance date. The rest of the arithmetic is in the calculators at <a href="https://tools.newbizok.com/en/pmi-removal-calculator/">the PMI removal calculator on Newbizok Tools</a>, including <a href="https://tools.newbizok.com/en/mortgage-payoff-calculator/">payoff date with extra principal</a>, <a href="https://tools.newbizok.com/en/refinance-calculator/">refinance break-even</a> and <a href="https://tools.newbizok.com/en/debt-payoff-calculator/">the order to pay off debts</a>. Every one runs locally in the browser: no account, no email address, and no numbers leaving the page.</p>
+  <p>Two worked examples go deeper: <a href="https://newbizok-tools.netlify.app/">an extra $200 a month on a 30-year loan</a>, and <a href="https://eunopapa.github.io/">a guide to which calculator answers which question</a>. The arithmetic itself is open source in <a href="https://github.com/eunopapa/newbizok-calculators">the newbizok-calculators repository</a>. Korean-language household calculators are at <a href="https://tools.newbizok.com/">tools.newbizok.com</a>, with Korean money guides at <a href="https://newbizok.com/">newbizok.com</a>.</p>
+
+  <footer>
+    <p>Newbizok Tools — free finance and household calculators, no signup. This is an educational estimate: your servicer's own schedule is the number that counts, and a written request is what starts the clock.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var ids = ["price", "orig", "balance", "rate", "paid", "pmi", "extra"];
+  var el = {};
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+
+  function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+  function pct(n) { return (Math.round(n * 100) / 100).toFixed(2) + "%"; }
+  function num(id, dflt) {
+    var v = parseFloat(el[id].value);
+    return isFinite(v) && v >= 0 ? v : dflt;
+  }
+
+  function scheduledBalance(loan, annualRate, termMonths, month) {
+    var r = annualRate / 100 / 12;
+    if (r === 0) return Math.max(0, loan - (loan / termMonths) * month);
+    var pay = loan * r / (1 - Math.pow(1 + r, -termMonths));
+    return Math.max(0, loan * Math.pow(1 + r, month) - pay * (Math.pow(1 + r, month) - 1) / r);
+  }
+
+  function compute() {
+    var price = num("price", 0);
+    var orig = num("orig", price * 0.8);
+    var bal = num("balance", 0);
+    var rate = num("rate", 0);
+    var paid = Math.floor(num("paid", 0));
+    var pmiRate = num("pmi", 0);
+    var extra = num("extra", 0);
+
+    var monthlyPMI = orig * (pmiRate / 100) / 12;
+    var r = rate / 100 / 12;
+    var pi = r > 0 ? orig * r / (1 - Math.pow(1 + r, -360)) : orig / 360;
+    var payment = pi + extra;
+
+    var ltvNow = price > 0 ? bal / price : 0;
+    var bal80 = price * 0.8;
+    var bal78 = price * 0.78;
+
+    // Months from today until the balance passes each line at the current payment.
+    function monthsFromNow(target) {
+      if (bal <= target) return 0;
+      var b = bal, m = 0;
+      while (b > target && m < 480) {
+        if (r > 0) {
+          var interest = b * r;
+          if (payment <= interest) return Infinity;
+          b = b + interest - payment;
+        } else {
+          b = b - payment;
+        }
+        m++;
+      }
+      return b <= target ? m : Infinity;
+    }
+
+    // Automatic termination follows the original schedule, so it is fixed from month one.
+    var schedMonth78 = 0, b = orig;
+    while (b > bal78 && schedMonth78 < 480) {
+      b = scheduledBalance(orig, rate, 360, ++schedMonth78);
+    }
+    var autoFromNow = schedMonth78 - paid;
+
+    var m80 = monthsFromNow(bal80);
+    var m78 = monthsFromNow(bal78);
+
+    function dateFor(months) {
+      if (!isFinite(months)) return "beyond 40 years";
+      var d = new Date();
+      d.setMonth(d.getMonth() + Math.max(0, months));
+      return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    }
+    function monthsText(m) {
+      return isFinite(m) ? (m === 0 ? "now" : m + " months") : "40+ years";
+    }
+
+    var gap = (isFinite(m80) && isFinite(autoFromNow)) ? Math.max(0, autoFromNow - m80) : 0;
+    var wasted = gap * monthlyPMI;
+
+    var rows = [
+      ["Loan-to-value today", pct(ltvNow * 100)],
+      ["Balance that clears 80% (request)", money(bal80)],
+      ["Balance that clears 78% (automatic)", money(bal78)],
+      ["Estimated monthly PMI", money(monthlyPMI)],
+      ["Months to the 80% request point", monthsText(m80)],
+      ["Earliest date you can request removal", dateFor(m80)],
+      ["Months to the 78% automatic point", monthsText(autoFromNow)],
+      ["Automatic termination date", dateFor(autoFromNow)],
+      ["PMI paid between the two dates", money(wasted) + (gap ? " (" + gap + " months)" : "")]
+    ];
+
+    var head = ltvNow <= 0.8
+      ? "You are already at or below 80% — request removal in writing."
+      : "You are " + pct((ltvNow - 0.8) * 100) + " of value above the request line.";
+
+    document.getElementById("out").innerHTML =
+      rows.map(function (row) {
+        return '<div class="row"><span>' + row[0] + "</span><span>" + row[1] + "</span></div>";
+      }).join("") +
+      '<p class="big">' + head + "</p>";
+  }
+
+  ids.forEach(function (id) {
+    el[id].addEventListener("input", compute);
+    el[id].addEventListener("change", compute);
+  });
+  compute();
+})();
+</script>
+</body>
+</html>
